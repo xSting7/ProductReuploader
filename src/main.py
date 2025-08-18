@@ -79,8 +79,7 @@ class Main():
             return True
         
     def getAllDevProducts(self, targetUniverse):
-        allDevProductsResponse = requests.get(f'https://apis.roblox.com/developer-products/v1/universes/{targetUniverse}/developerproducts?pageNumber=1&pageSize=100000', headers = Main().getNewHeaders())
-
+        allDevProductsResponse = requests.get(f'https://apis.roblox.com/developer-products/v2/universes/{targetUniverse}/developerproducts?limit=100',headers=Main().getNewHeaders())
         if allDevProductsResponse.status_code != 200:
             responseHeaders = allDevProductsResponse.headers
 
@@ -242,3 +241,4 @@ if __name__ == '__main__':
         traceback.print_exc()
     finally:
         input("\nPress Enter to close...")
+
