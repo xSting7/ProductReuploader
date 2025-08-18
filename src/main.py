@@ -234,4 +234,11 @@ class Main():
                     print("Failed to set pass on sale.")
 
 if __name__ == '__main__':
-    Main().init()
+    try:
+        Main().init()
+    except Exception as e:
+        import traceback
+        print("\nAn unexpected error occurred:")
+        traceback.print_exc()
+    finally:
+        input("\nPress Enter to close...")
