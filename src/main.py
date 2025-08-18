@@ -24,16 +24,58 @@ class Main():
         if globals()['Products'] == "y":
             allDevProducts = self.getAllDevProducts(globals()['fromUniverse'])
 
-            if allDevProducts != None:
-                for product in allDevProducts:
-                    product_name = str(product["name"])
-                    product_desc = str(product["Description"])
-                    product_price = int(product["priceInRobux"])
-                    product_image_link = self.getImageLink(product["iconImageAssetId"])
-                    old_product_id = int(product["id"])
+            if allDevProducts is None:
+                print("No developer products returned.")
+            else:
+               
+                if isinstance(allDevProducts, list):
+                    items = allDevProducts
+                elif isinstance(allDevProducts, dict):
+                    if "data" in allDevProducts and isinstance(allDevProducts["data"], list):
+                        items = allDevProducts["data"]
+                    elif "developerProducts" in allDevProducts and isinstance(allDevProducts["developerProducts"], list):
+                        items = allDevProducts["developerProducts"]
+                    else:
+                        items = next((v for v in allDevProducts.values() if isinstance(v, list)), [])
+                        if not items:
+                            print("Unexpected response shape for developer products:", allDevProducts)
+                else:
+                    items = []
+
+                for product in items:
+                    if not isinstance(product, dict):
+                        print("Skipping non-object item:", product)
+                        continue
+
+                    product_name = str(product.get("name", product.get("Name", "")))
+                    product_desc = str(product.get("description", product.get("Description", "")))
+
+                    price_val = product.get("priceInRobux", product.get("PriceInRobux", 0))
+                    try:
+                        product_price = int(price_val)
+                    except Exception:
+                        product_price = 0
+
+                    icon_id = product.get("iconImageAssetId") or product.get("IconImageAssetId")
+                    product_image_link = self.getImageLink(icon_id) if isinstance(icon_id, int) else None
+
+                    old_product_id = (
+                        product.get("id")
+                        or product.get("developerProductId")
+                        or product.get("DeveloperProductId")
+                    )
+                    if old_product_id is None:
+                        continue
+
+                    try:
+                        old_product_id = int(old_product_id)
+                    except Exception:
+                        print("Skipping product with non-integer id:", old_product_id, product)
+                        continue
 
                     Main().uploadDevProduct(product_name, product_desc, product_price, product_image_link, old_product_id)
                     time.sleep(0.1)
+
 
         if globals()['Passes'] == "y":
             allPasses = self.getAllPasses(globals()['fromUniverse'])
@@ -241,4 +283,5 @@ if __name__ == '__main__':
         traceback.print_exc()
     finally:
         input("\nPress Enter to close...")
+
 
